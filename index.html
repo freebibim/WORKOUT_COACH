@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Garmin AI 운동 코치</title>
+  <meta name="theme-color" content="#020617" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Garmin 코치" />
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230f172a'/%3E%3Cpath d='M96 36L146 126H46L96 36Z' fill='none' stroke='%2334d399' stroke-width='14' stroke-linejoin='round'/%3E%3Cpath d='M52 148H140' stroke='%2338bdf8' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="appleIconLink" rel="apple-touch-icon" href="" />
+  <link id="manifestLink" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-2: #111c33;
+      --surface-3: #1e293b;
+      --border: #1e293b;
+      --border-soft: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+      --emerald: #34d399;
+      --emerald-dim: rgba(52, 211, 153, 0.14);
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 36%),
+                  radial-gradient(circle at top left, rgba(56, 189, 248, 0.06), transparent 32%),
+                  var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand h1 span {
+      color: var(--emerald);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      color: var(--text-sub);
+      border: 1px solid var(--border-soft);
+    }
+
+    .status-pill.live {
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      border-color: rgba(52, 211, 153, 0.32);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .sync-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: var(--surface-3);
+      border-color: #334155;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #022c22;
+      border-color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: #22c58b;
+      border-color: #22c58b;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-sub);
+      padding: 5px 9px;
+      font-size: 0.74rem;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: var(--surface-3);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .spin {
+      display: inline-block;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Card base */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    /* Top KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 0.73rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .goal-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: var(--surface-2);
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-btn:hover {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--sky));
+      transition: width 0.35s ease;
+    }
+
+    .delta-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .delta-up {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--emerald);
+    }
+
+    .delta-down {
+      background: rgba(251, 113, 133, 0.14);
+      color: var(--rose);
+    }
+
+    .delta-flat {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-sub);
+    }
+
+    .condition-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    /* Main Bento 2-Col */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-title .accent {
+      color: var(--emerald);
+    }
+
+    /* Advice Box */
+    .advice-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.09), rgba(56, 189, 248, 0.05));
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 12px;
+    }
+
+    .advice-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .advice-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .date-chip {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .advice-text {
+      font-size: 0.81rem;
+      color: #e2e8f0;
+      line-height: 1.52;
+      margin-bottom: 8px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+    }
+
+    /* Confirmed Plan Box */
+    .confirmed-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+
+    .confirmed-box.done {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .confirmed-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .confirmed-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--sky);
+    }
+
+    .confirmed-status {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--sky);
+    }
+
+    .confirmed-status.achieved {
+      background: rgba(52, 211, 153, 0.2);
+      color: var(--emerald);
+    }
+
+    .confirmed-status.partial {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--amber);
+    }
+
+    .confirmed-main {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .confirmed-sub {
+      font-size: 0.74rem;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .confirmed-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Category Tabs */
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .cat-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-sub);
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .cat-tab:hover {
+      border-color: #334155;
+      color: var(--text);
+    }
+
+    .cat-tab.active {
+      background: rgba(52, 211, 153, 0.15);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: var(--emerald);
+    }
+
+    .rec-badge {
+      font-size: 0.62rem;
+      font-weight: 800;
+      background: var(--emerald);
+      color: #022c22;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    /* Plan Preview Card */
+    .plan-preview {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .plan-preview-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plan-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .level-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: rgba(167, 139, 250, 0.16);
+      color: var(--violet);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+    }
+
+    .plan-desc {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .plan-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .plan-metric {
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 9px;
+    }
+
+    .plan-metric-k {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .plan-metric-v {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Segmented Tabs (Right Card) */
+    .seg-tabs {
+      display: inline-flex;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    /* Donut & Bars */
+    .summary-30d {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .donut-svg {
+      width: 124px;
+      height: 124px;
+      flex-shrink: 0;
+    }
+
+    .donut-legend {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      gap: 8px;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .legend-val {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.77rem;
+    }
+
+    .bar-row-meta {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+    }
+
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Weekly Compare */
+    .compare-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .compare-card {
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .compare-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.79rem;
+      font-weight: 700;
+    }
+
+    .compare-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cbar-line {
+      display: grid;
+      grid-template-columns: 44px 1fr 64px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+    }
+
+    .cbar-label {
+      color: var(--text-sub);
+    }
+
+    .cbar-num {
+      text-align: right;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Recent Activities */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-sub);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .filter-pill.active {
+      background: var(--emerald-dim);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--emerald);
+    }
+
+    .activity-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .activity-row {
+      display: grid;
+      grid-template-columns: 54px 66px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      background: rgba(2, 6, 23, 0.52);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+    }
+
+    .act-date {
+      font-size: 0.74rem;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .act-type {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .act-name {
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .act-stats {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .act-stats strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .show-more-wrap {
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-sub);
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .close-btn:hover {
+      color: var(--text);
+      background: var(--surface-3);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--emerald);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 12px 0;
+    }
+
+    .toggle-desc {
+      font-size: 0.74rem;
+      color: var(--text-sub);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #334155;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--emerald);
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(18px);
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .level-card {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .level-card.active {
+      border-color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+    }
+
+    .level-card-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .level-card-sub {
+      font-size: 0.68rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .routine-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .routine-step {
+      display: grid;
+      grid-template-columns: 68px 1fr;
+      gap: 8px;
+      font-size: 0.8rem;
+      padding-top: 8px;
+      border-top: 1px solid rgba(30, 41, 59, 0.8);
+    }
+
+    .routine-step:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .step-tag {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-left: 3px solid var(--emerald);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      animation: fadeIn 0.2s ease;
+      max-width: 320px;
+    }
+
+    .toast.error {
+      border-left-color: var(--rose);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));
+      }
+      .kpi-val {
+        font-size: 1.15rem;
+      }
+      .donut-wrap {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .donut-svg {
+        margin: 0 auto;
+      }
+      .activity-row {
+        grid-template-columns: 46px 56px 1fr;
+        row-gap: 4px;
+      }
+      .act-stats {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+        padding-top: 2px;
+        border-top: 1px dashed rgba(30, 41, 59, 0.8);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 4L20 18H4L12 4Z" stroke="#34d399" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M5 21H19" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h1>Garmin <span>AI 운동 코치</span></h1>
+            <span id="syncStatus" class="status-pill"><span class="status-dot"></span>샘플 모드</span>
+          </div>
+          <div id="lastSyncText" class="sync-time">최근 동기화: 아직 동기화되지 않음</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="syncBtn" class="btn btn-primary" onclick="syncData()">
+          <span id="syncIcon">↻</span> 동기화
+        </button>
+        <button class="btn" onclick="copyBriefing()">📋 브리핑</button>
+        <button class="btn" onclick="openSettingsModal()">⚙️ 설정</button>
+      </div>
+    </header>
+
+    <!-- Top 4-Col Slim KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">30일 운동시간</span>
+          <div class="goal-controls" title="30일 목표 시간 조정">
+            <button class="mini-btn" onclick="adjustGoal(-2)" aria-label="목표 줄이기">-</button>
+            <span id="goalHoursText" style="font-size:0.7rem;color:#94a3b8;min-width:34px;text-align:center;">24h</span>
+            <button class="mini-btn" onclick="adjustGoal(2)" aria-label="목표 늘리기">+</button>
+          </div>
+        </div>
+        <div class="kpi-val">
+          <span id="kpiTotalTime">-</span>
+          <span id="kpiGoalPct" style="font-size:0.76rem;color:#34d399;font-weight:700;">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="kpiGoalBar" class="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">금주 vs 지난주</span>
+          <span id="kpiWeekDelta" class="delta-badge delta-flat">0%</span>
+        </div>
+        <div class="kpi-val" id="kpiWeekTime">-</div>
+        <div class="kpi-sub">
+          <span id="kpiLastWeekTime">지난주 -</span>
+          <span id="kpiWeekCount">0회</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">금주 핵심 거리</span>
+          <span style="font-size:0.7rem;color:#64748b;">러닝 · 수영</span>
+        </div>
+        <div class="kpi-val">
+          <span id="kpiRunSwim">-</span>
+        </div>
+        <div class="kpi-sub">
+          <span id="kpi30dDist">30일 누적 -</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">운동 컨디션 · 심박</span>
+          <span id="kpiCondition" class="condition-badge">분석 중</span>
+        </div>
+        <div class="kpi-val">
+          <span id="kpiAvgHr">-</span>
+        </div>
+        <div class="kpi-sub">
+          <span id="kpiActiveDays">30일 중 0일 활동</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Col Bento: LEFT = NEXT WORKOUT PLAN, RIGHT = 운동 요약 -->
+    <main class="bento-grid">
+      <!-- LEFT: NEXT WORKOUT PLAN -->
+      <section class="card" style="display:flex;flex-direction:column;">
+        <div class="section-head">
+          <h2 class="section-title"><span class="accent">⚡</span> NEXT WORKOUT PLAN</h2>
+          <span id="todayBadge" class="date-chip">-</span>
+        </div>
+
+        <!-- 오늘의 종합 운동 조언 -->
+        <div class="advice-box">
+          <div class="advice-meta">
+            <span class="advice-title">🧭 오늘의 종합 운동 조언</span>
+            <span id="adviceSeason" style="font-size:0.7rem;color:#94a3b8;">-</span>
+          </div>
+          <p id="adviceText" class="advice-text"></p>
+          <div id="adviceTags" class="tag-row"></div>
+        </div>
+
+        <!-- 확정된 계획 (있을 때만 표시) -->
+        <div id="confirmedWrap" style="display:none;"></div>
+
+        <!-- 종목별 카테고리 탭 -->
+        <div id="planCatTabs" class="cat-tabs"></div>
+
+        <!-- 선택 종목 요약 카드 -->
+        <div class="plan-preview" style="margin-top:auto;">
+          <div class="plan-preview-head">
+            <div>
+              <div id="planPreviewTitle" class="plan-name">-</div>
+              <div id="planPreviewDesc" class="plan-desc">-</div>
+            </div>
+            <span id="planPreviewLevel" class="level-pill">Lv.2</span>
+          </div>
+
+          <div class="plan-metrics">
+            <div class="plan-metric">
+              <div class="plan-metric-k">목표 시간</div>
+              <div id="planMetricTime" class="plan-metric-v">-</div>
+            </div>
+            <div class="plan-metric">
+              <div class="plan-metric-k">목표 볼륨</div>
+              <div id="planMetricVol" class="plan-metric-v">-</div>
+            </div>
+            <div class="plan-metric">
+              <div class="plan-metric-k">목표 심박존</div>
+              <div id="planMetricHr" class="plan-metric-v">-</div>
+            </div>
+          </div>
+
+          <button id="openPlanBtn" class="btn btn-primary" style="width:100%;" onclick="openPlanModal()">
+            다음 운동 목표 · 수준 제안받기
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT: 운동 요약 -->
+      <section class="card" style="display:flex;flex-direction:column;">
+        <div class="section-head">
+          <h2 class="section-title"><span class="accent">📊</span> 운동 요약</h2>
+          <div class="seg-tabs">
+            <button id="tab30dBtn" class="seg-btn active" onclick="switchSummaryTab('30d')">30일 종목별</button>
+            <button id="tabWeekBtn" class="seg-btn" onclick="switchSummaryTab('week')">금주 vs 지난주</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: 30일 종목별 -->
+        <div id="summary30dView" class="summary-30d">
+          <div class="donut-wrap">
+            <svg id="donutSvg" class="donut-svg" viewBox="0 0 120 120"></svg>
+            <div id="donutLegend" class="donut-legend"></div>
+          </div>
+          <div id="sportBars" class="bar-list"></div>
+        </div>
+
+        <!-- Tab 2: 금주 vs 지난주 -->
+        <div id="summaryWeekView" class="compare-list" style="display:none;"></div>
+      </section>
+    </main>
+
+    <!-- Bottom: 최근 운동 기록 -->
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title"><span class="accent">🗂️</span> 최근 운동 기록</h2>
+        <div id="filterPills" class="filter-pills"></div>
+      </div>
+      <ul id="activityList" class="activity-list"></ul>
+      <div id="showMoreWrap" class="show-more-wrap" style="display:none;">
+        <button id="showMoreBtn" class="btn btn-ghost" onclick="toggleShowMore()">더보기</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event, 'settingsModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">⚙️ 연동 및 앱 설정</h3>
+        <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <label class="field-label" for="apiUrlInput">Google Apps Script 웹 앱 URL</label>
+      <input id="apiUrlInput" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <p style="font-size:0.72rem;color:#64748b;margin-top:6px;">
+        URL은 현재 기기 브라우저 내부에만 저장되며 외부로 전송되지 않습니다.
+      </p>
+
+      <div class="toggle-row">
+        <div>
+          <div style="font-size:0.82rem;font-weight:700;">앱 실행 시 자동 동기화</div>
+          <div class="toggle-desc">캐시 데이터를 먼저 보여주고 백그라운드에서 최신 Garmin 기록을 갱신합니다.</div>
+        </div>
+        <label class="switch">
+          <input id="autoSyncToggle" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="resetToSample()">샘플 모드로 복귀</button>
+        <button class="btn" onclick="closeModal('settingsModal')">닫기</button>
+        <button class="btn btn-primary" onclick="saveSettingsAndSync()">저장 및 동기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan Detail Modal -->
+  <div id="planModal" class="modal-backdrop" onclick="backdropClose(event, 'planModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="planModalTitle">⚡ 다음 운동 목표 · 수준 제안</h3>
+        <button class="close-btn" onclick="closeModal('planModal')">✕</button>
+      </div>
+
+      <div class="field-label">종목 선택</div>
+      <div id="modalSportTabs" class="cat-tabs" style="margin-bottom:12px;"></div>
+
+      <div class="field-label">운동 수준 선택</div>
+      <div id="modalLevelGrid" class="level-grid"></div>
+
+      <div id="modalRoutineBox" class="routine-box"></div>
+
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('planModal')">닫기</button>
+        <button class="btn btn-primary" onclick="confirmPlan()">이 계획으로 확정하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      URL: 'garmin_apps_script_url',
+      CACHE: 'garmin_cached_activities_v2',
+      LAST_SYNC: 'garmin_last_sync_v2',
+      AUTO_SYNC: 'garmin_auto_sync_v2',
+      GOAL_HOURS: 'garmin_goal_hours_30d',
+      CONFIRMED_PLAN: 'garmin_confirmed_plan_v2'
+    };
+
+    const SPORT_META = {
+      '수영': { icon: '🏊', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.16)' },
+      '러닝': { icon: '🏃', color: '#34d399', bg: 'rgba(52, 211, 153, 0.16)' },
+      '등산': { icon: '⛰️', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.16)' },
+      '골프': { icon: '⛳', color: '#a78bfa', bg: 'rgba(167, 139, 250, 0.16)' },
+      '걷기': { icon: '🚶', color: '#2dd4bf', bg: 'rgba(45, 212, 191, 0.16)' },
+      '사이클': { icon: '🚴', color: '#fb7185', bg: 'rgba(251, 113, 133, 0.16)' },
+      '근력': { icon: '🏋️', color: '#f472b6', bg: 'rgba(244, 114, 182, 0.16)' },
+      '스키': { icon: '⛷️', color: '#60a5fa', bg: 'rgba(96, 165, 250, 0.16)' },
+      '기타': { icon: '⚡', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.16)' }
+    };
+
+    const CORE_SPORTS = ['수영', '러닝', '등산', '골프'];
+
+    let state = {
+      activities: [],
+      isLive: false,
+      summaryTab: '30d',
+      filterSport: '전체',
+      showAllActivities: false,
+      selectedPlanSport: '수영',
+      recommendedSport: '러닝',
+      recommendedLevel: 2,
+      modalSport: '수영',
+      modalLevel: 2,
+      goalHours: Number(localStorage.getItem(STORAGE_KEYS.GOAL_HOURS)) || 24,
+      confirmedPlan: null
+    };
+
+    // --- PWA Dynamic Manifest & Apple Touch Icon ---
+    function initPWA() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 13;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(90, 34);
+        ctx.lineTo(138, 120);
+        ctx.lineTo(42, 120);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(48, 142);
+        ctx.lineTo(132, 142);
+        ctx.stroke();
+        const pngUrl = canvas.toDataURL('image/png');
+        document.getElementById('appleIconLink').href = pngUrl;
+
+        const manifest = {
+          name: 'Garmin AI 운동 코치',
+          short_name: 'Garmin 코치',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#020617',
+          theme_color: '#020617',
+          icons: [
+            { src: pngUrl, sizes: '180x180', type: 'image/png' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('manifestLink').href = URL.createObjectURL(blob);
+      } catch (e) {}
+    }
+
+    // --- Date Helpers ---
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function toYMD(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+    function parseYMD(str) {
+      if (!str || str === '-') return null;
+      const clean = String(str).slice(0, 10);
+      const parts = clean.split('-').map(Number);
+      if (parts.length === 3 && !parts.some(isNaN)) {
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+      const d = new Date(str);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    function getMonday(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+    function formatMinutes(min) {
+      const m = Math.round(min || 0);
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      return h > 0 ? `${h}시간 ${r}분` : `${r}분`;
+    }
+    function formatHoursShort(min) {
+      const h = (min / 60);
+      return h >= 10 ? `${h.toFixed(1)}h` : `${Math.floor(min / 60)}h ${Math.round(min % 60)}m`;
+    }
+
+    // --- Sample Data (Dynamic relative to today) ---
+    function buildSampleActivities() {
+      const today = new Date();
+      const mk = (daysAgo, type, name, durationMin, distanceKm, avgHr) => {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - daysAgo);
+        const fullDate = toYMD(d);
+        return { fullDate, date: fullDate.slice(5), type, name, durationMin, distanceKm, avgHr };
+      };
+      return [
+        mk(0, '수영', '아침 자유형 랩', 55, 2.0, 131),
+        mk(1, '러닝', '울산대공원 언덕 5K', 31, 5.1, 158),
+        mk(2, '수영', '아침 유산소 수영', 52, 1.9, 128),
+        mk(3, '등산', '영남알프스 능선 산행', 185, 9.4, 141),
+        mk(4, '러닝', '태화강 평지 10K', 58, 10.0, 149),
+        mk(5, '수영', '아침 지구력 랩', 50, 1.8, 130),
+        mk(7, '골프', '주말 18홀 라운딩', 245, 7.8, 104),
+        mk(8, '러닝', '태화강 회복 조깅 5K', 32, 5.0, 138),
+        mk(9, '수영', '아침 자유형 랩', 54, 2.0, 132),
+        mk(11, '러닝', '울산대공원 5K 빌드업', 30, 5.2, 155),
+        mk(12, '수영', '아침 수영 2K', 56, 2.1, 133),
+        mk(14, '등산', '가지산 당일 산행', 210, 10.6, 144),
+        mk(16, '수영', '아침 수영', 50, 1.8, 127),
+        mk(18, '러닝', '태화강 10K 지속주', 57, 10.1, 151),
+        mk(21, '골프', '정기 라운딩 18홀', 240, 7.5, 102),
+        mk(23, '수영', '아침 자유형 랩', 53, 1.9, 130),
+        mk(26, '러닝', '울산대공원 언덕 5K', 32, 5.0, 154)
+      ];
+    }
+
+    // --- Garmin Activity Type Normalization ---
+    function normalizeActivityType(rawType, name = '') {
+      const k = String(rawType || '').toLowerCase();
+      const n = String(name || '').toLowerCase();
+      if (k.includes('swim') || k === '수영' || n.includes('수영') || n.includes('swim')) return '수영';
+      if (k.includes('run') || k === '러닝' || n.includes('러닝') || n.includes('달리기')) return '러닝';
+      if (k.includes('hik') || k.includes('mountain') || k === '등산' || n.includes('등산') || n.includes('산행')) return '등산';
+      if (k.includes('golf') || k === '골프' || n.includes('골프') || n.includes('cc')) return '골프';
+      if (k.includes('walk') || k === '걷기') return '걷기';
+      if (k.includes('cycl') || k.includes('bik') || k === '사이클') return '사이클';
+      if (k.includes('strength') || k.includes('fitness') || k === '근력') return '근력';
+      if (k.includes('ski') || k === '스키') return '스키';
+      return '기타';
+    }
+
+    function getSportMeta(type) {
+      return SPORT_META[type] || SPORT_META['기타'];
+    }
+
+    // --- Toast ---
+    function showToast(msg, isError = false) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast' + (isError ? ' error' : '');
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    // --- Analytics Engine ---
+    function computeMetrics(activities) {
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const cutoff30 = new Date(todayStart);
+      cutoff30.setDate(cutoff30.getDate() - 29);
+
+      const thisMon = getMonday(now);
+      const lastMon = new Date(thisMon);
+      lastMon.setDate(lastMon.getDate() - 7);
+      const lastSunEnd = new Date(thisMon.getTime() - 1);
+
+      const cutoff7 = new Date(todayStart);
+      cutoff7.setDate(cutoff7.getDate() - 6);
+
+      const in30 = [];
+      const inThisWeek = [];
+      const inLastWeek = [];
+      const inLast7 = [];
+
+      activities.forEach(a => {
+        const d = parseYMD(a.fullDate);
+        if (!d) {
+          in30.push(a);
+          return;
+        }
+        if (d >= cutoff30 && d <= new Date(todayStart.getTime() + 86400000)) in30.push(a);
+        if (d >= thisMon) inThisWeek.push(a);
+        else if (d >= lastMon && d <= lastSunEnd) inLastWeek.push(a);
+        if (d >= cutoff7) inLast7.push(a);
+      });
+
+      const sumMin = arr => arr.reduce((s, a) => s + (a.durationMin || 0), 0);
+      const sumDist = (arr, type) => arr
+        .filter(a => !type || a.type === type)
+        .reduce((s, a) => s + (a.distanceKm || 0), 0);
+      const avgHrOf = arr => {
+        const valid = arr.filter(a => a.avgHr > 0);
+        if (!valid.length) return 0;
+        return Math.round(valid.reduce((s, a) => s + a.avgHr, 0) / valid.length);
+      };
+
+      const total30Min = sumMin(in30);
+      const total30Dist = sumDist(in30);
+      const activeDays30 = new Set(in30.map(a => a.fullDate).filter(Boolean)).size;
+      const avgHr30 = avgHrOf(in30);
+      const avgHr7 = avgHrOf(inLast7);
+
+      const thisWeekMin = sumMin(inThisWeek);
+      const lastWeekMin = sumMin(inLastWeek);
+      const weekDeltaPct = lastWeekMin > 0
+        ? Math.round(((thisWeekMin - lastWeekMin) / lastWeekMin) * 100)
+        : (thisWeekMin > 0 ? 100 : 0);
+
+      const thisWeekRun = sumDist(inThisWeek, '러닝');
+      const lastWeekRun = sumDist(inLastWeek, '러닝');
+      const thisWeekSwim = sumDist(inThisWeek, '수영');
+      const lastWeekSwim = sumDist(inLastWeek, '수영');
+
+      // By sport (30d)
+      const bySport = {};
+      in30.forEach(a => {
+        if (!bySport[a.type]) bySport[a.type] = { type: a.type, min: 0, dist: 0, count: 0, hrSum: 0, hrCount: 0 };
+        bySport[a.type].min += a.durationMin || 0;
+        bySport[a.type].dist += a.distanceKm || 0;
+        bySport[a.type].count += 1;
+        if (a.avgHr > 0) {
+          bySport[a.type].hrSum += a.avgHr;
+          bySport[a.type].hrCount += 1;
+        }
+      });
+
+      const sportList = Object.values(bySport).sort((a, b) => b.min - a.min);
+
+      // Condition assessment
+      const highHrRecent = inLast7.filter(a => a.avgHr >= 152).length;
+      const last7Min = sumMin(inLast7);
+      let condition = { label: '컨디션 양호', color: '#34d399', bg: 'rgba(52,211,153,0.16)', level: 2 };
+      if (highHrRecent >= 3 || avgHr7 >= 152 || last7Min >= 480) {
+        condition = { label: '고강도 부하 누적', color: '#fb7185', bg: 'rgba(251,113,133,0.16)', level: 1 };
+      } else if (thisWeekMin >= 180 && avgHr7 <= 145) {
+        condition = { label: '컨디션 최상', color: '#34d399', bg: 'rgba(52,211,153,0.18)', level: 3 };
+      } else if (last7Min < 120) {
+        condition = { label: '볼륨 회복 필요', color: '#f59e0b', bg: 'rgba(245,158,11,0.16)', level: 2 };
+      }
+
+      // Recommended sport & level
+      const dayOfWeek = now.getDay(); // 0 Sun, 6 Sat
+      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+      const latestAct = activities[0];
+      let recSport = '러닝';
+      if (condition.level === 1) {
+        recSport = '수영';
+      } else if (isWeekend) {
+        recSport = (bySport['등산']?.count || 0) <= (bySport['골프']?.count || 0) ? '등산' : '골프';
+      } else if (latestAct && latestAct.type === '러닝') {
+        recSport = '수영';
+      } else if (thisWeekRun < 10) {
+        recSport = '러닝';
+      } else {
+        recSport = '수영';
+      }
+
+      return {
+        in30, inThisWeek, inLastWeek, inLast7,
+        total30Min, total30Dist, activeDays30, avgHr30, avgHr7,
+        thisWeekMin, lastWeekMin, weekDeltaPct,
+        thisWeekRun, lastWeekRun, thisWeekSwim, lastWeekSwim,
+        sportList, bySport, condition, recSport,
+        recLevel: condition.level,
+        isWeekend
+      };
+    }
+
+    // --- Date & Season Contextual Advice ---
+    function buildContextualAdvice(m) {
+      const now = new Date();
+      const month = now.getMonth() + 1;
+      const dateNum = now.getDate();
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+      const dayName = dayNames[now.getDay()];
+      const isWeekend = now.getDay() === 0 || now.getDay() === 6;
+
+      let season = '겨울';
+      let seasonTip = '낮은 기온으로 관절과 근육이 경직되기 쉬우니 10분 이상 충분한 워밍업과 방풍 레이어링에 신경 쓰세요.';
+      if (month >= 3 && month <= 5) {
+        season = '봄';
+        seasonTip = '야외 활동에 최적의 시기지만 일교차가 크므로 체온 유지용 경량 윈드브레이커를 챙기세요.';
+      } else if (month >= 6 && month <= 8) {
+        season = '여름';
+        seasonTip = '고온다습한 날씨로 심박 드리프트가 빠르게 나타나니 수분·전해질 보충과 새벽·야간 시간대를 활용하세요.';
+      } else if (month >= 9 && month <= 11) {
+        season = '가을';
+        seasonTip = '유산소 퍼포먼스와 장거리 산행에 가장 좋은 계절입니다. 호흡이 안정적일 때 지구력 볼륨을 끌어올리세요.';
+      }
+
+      const dateChip = `${month}월 ${dateNum}일 (${dayName})`;
+      const seasonLabel = `${season} ${isWeekend ? '주말' : '평일'}`;
+
+      let coreMsg = '';
+      if (m.condition.level === 1) {
+        coreMsg = `최근 7일 평균 심박(${m.avgHr7 || m.avgHr30}bpm)과 운동 부하가 높게 쌓였습니다. 오늘은 무리한 강도보다 관절 부담이 적은 저강도 회복 수영이나 Zone 2 리커버리로 피로를 털어내는 것이 효율적입니다. ${seasonTip}`;
+      } else if (isWeekend) {
+        coreMsg = `금주 누적 ${formatMinutes(m.thisWeekMin)}으로 흐름이 좋습니다. 주말 여유 시간을 활용해 등산 장거리 유산소나 필드 라운딩으로 기초 체력을 확장하기 딱 좋은 타이밍입니다. ${seasonTip}`;
+      } else if (m.thisWeekRun < 8) {
+        coreMsg = `금주 수영(${m.thisWeekSwim.toFixed(1)}km) 대비 러닝(${m.thisWeekRun.toFixed(1)}km) 비중이 낮습니다. 오늘은 심박 Zone 2~3 구간에서 5~10K 러닝을 1회 배치해 주간 유산소 밸런스를 맞춰보세요. ${seasonTip}`;
+      } else {
+        coreMsg = `30일 누적 ${formatHoursShort(m.total30Min)}, 금주 운동량이 지난주 대비 ${m.weekDeltaPct >= 0 ? '+' : ''}${m.weekDeltaPct}%로 안정적입니다. 평일 아침 수영으로 회복 탄력성을 유지하면서 러닝 페이스 훈련을 이어가세요. ${seasonTip}`;
+      }
+
+      const tags = [
+        `#${seasonLabel}`,
+        `#추천_${m.recSport}`,
+        `#강도_Lv.${m.recLevel}`,
+        m.weekDeltaPct >= 0 ? `#주간상승_${m.weekDeltaPct}%` : `#볼륨점검`
+      ];
+
+      return { dateChip, seasonLabel, coreMsg, tags };
+    }
+
+    // --- Sport Workout Plan Library ---
+    function getPlanSpec(sport, level) {
+      const db = {
+        '수영': {
+          1: {
+            title: '저강도 회복 자유형 랩',
+            desc: '호흡 리듬 회복과 어깨 가동성 이완 중심의 리커버리 세션',
+            durationMin: 45, volume: '1.5 km', hrZone: 'Zone 1~2 (115~130)',
+            warmup: '자유형 300m 천천히 + 발차기 100m',
+            main: '자유형 200m × 5세트 (휴식 30초, 글라이딩·스트로크 길이 집중)',
+            cooldown: '배영·평영 믹스 100m + 어깨 스트레칭 5분'
+          },
+          2: {
+            title: '지구력 크루즈 2K 수영',
+            desc: '일정한 스트로크 페이스를 유지하는 유산소 기반 강화 루틴',
+            durationMin: 55, volume: '2.0 km', hrZone: 'Zone 2~3 (128~142)',
+            warmup: '자유형 300m + 캐치업 드릴 200m',
+            main: '자유형 400m × 3세트 (휴식 25초) + 100m × 2세트 빌드업',
+            cooldown: '느린 자유형 100m + 호흡 정리'
+          },
+          3: {
+            title: '역치 인터벌 스피드 랩',
+            desc: '심폐 역치 향상과 후반 페이스 유지를 위한 고강도 인터벌',
+            durationMin: 60, volume: '2.4 km', hrZone: 'Zone 3~4 (142~158)',
+            warmup: '자유형 400m + 50m × 4 가속 워밍업',
+            main: '자유형 100m × 12세트 (목표 페이스, 휴식 15~20초) + 200m × 2 풀부이',
+            cooldown: '배영 200m 이완 수영'
+          }
+        },
+        '러닝': {
+          1: {
+            title: 'Zone 2 평지 회복 조깅',
+            desc: '피로 누적 시 혈류 순환을 돕는 가벼운 대화 가능 페이스 러닝',
+            durationMin: 35, volume: '5.0 km', hrZone: 'Zone 2 (130~144)',
+            warmup: '빠르게 걷기 5분 + 발목·고관절 동적 스트레칭',
+            main: '평지 5km 일정 페이스 조깅 (케이던스 175 이상 유지, 심박 145 이하 제한)',
+            cooldown: '걷기 5분 + 종아리·햄스트링 정적 스트레칭'
+          },
+          2: {
+            title: '10K 평지 유산소 지속주',
+            desc: '심폐 지구력과 지방 대사 효율을 끌어올리는 표준 10K 루틴',
+            durationMin: 58, volume: '10.0 km', hrZone: 'Zone 2~3 (142~154)',
+            warmup: '조깅 1km + 가벼운 스트라이드 2회',
+            main: '8km 안정적 크루즈 페이스 유지 (후반 2km는 10초/km 네거티브 스플릿)',
+            cooldown: '조깅·걷기 1km + 하체 폼롤링'
+          },
+          3: {
+            title: '언덕 인터벌 & 템포 5K',
+            desc: '근지구력과 최대산소섭취량(VO2max)을 자극하는 고강도 세션',
+            durationMin: 40, volume: '6.0 km', hrZone: 'Zone 4 (156~170)',
+            warmup: '평지 워밍업 조깅 1.5km + 동적 스트레칭',
+            main: '오르막 400m × 5회 (내리막 조깅 회복) + 마지막 1.5km 템포주',
+            cooldown: '느린 조깅 1km + 충분한 쿨다운 스트레칭'
+          }
+        },
+        '등산': {
+          1: {
+            title: '근교 숲길 가벼운 트레킹',
+            desc: '무릎 부담을 최소화하며 하체 순환을 돕는 저강도 능선 걷기',
+            durationMin: 110, volume: '6.0 km / 고도 350m', hrZone: 'Zone 2 (120~138)',
+            warmup: '들머리 발목·무릎 회전 및 등산 스틱 길이 세팅',
+            main: '완만한 임도·능선 6km 일정 보폭 유지 (오르막 보폭 줄이고 호흡 일정화)',
+            cooldown: '하산 후 대퇴사두근·장요근 스트레칭 10분'
+          },
+          2: {
+            title: '중거리 능선 산행 (표준)',
+            desc: '종주·백패킹 체력 기반을 다지는 3시간대 표준 산행 루틴',
+            durationMin: 190, volume: '9.5 km / 고도 750m', hrZone: 'Zone 2~3 (132~148)',
+            warmup: '초반 20분 저강도 워밍업 페이스 + 레이어링 조절',
+            main: '오르막 50분 보행 / 5분 수분·행동식 보충 리듬 유지, 하산 시 스틱 적극 활용',
+            cooldown: '하산 직후 전해질 보충 및 종아리 마사지'
+          },
+          3: {
+            title: '고강도 연계 산행 / 패킹 훈련',
+            desc: '다봉 연계 산행 및 백패킹 대비 지구력 강화 장거리 세션',
+            durationMin: 270, volume: '13.0 km / 고도 1,100m', hrZone: 'Zone 3 (142~158)',
+            warmup: '배낭 하중 밸런스 점검 및 초반 25분 웜업',
+            main: '2개 이상 봉우리 연계 종주 (시간당 수분 500ml, 탄수화물 30~40g 규칙 보급)',
+            cooldown: '귀가 후 냉온 교대 족욕 및 충분한 단백질 섭취'
+          }
+        },
+        '골프': {
+          1: {
+            title: '숏게임 & 템포 리커버리',
+            desc: '체력 소모 없이 스코어를 줄이는 어프로치·퍼팅 감각 훈련',
+            durationMin: 60, volume: '어프로치 50구 + 퍼팅', hrZone: 'Zone 1 (95~112)',
+            warmup: '흉추 회전 및 손목·어깨 밴드 스트레칭 10분',
+            main: '30~60m 거리별 웨지 컨트롤 30분 + 2m 이내 숏퍼팅 집중 20분',
+            cooldown: '허리·고관절 이완 스트레칭'
+          },
+          2: {
+            title: '밸런스 풀스윙 & 코스 매니지먼트',
+            desc: '아이언 방향성과 우드/유틸리티 일관성을 다지는 표준 세션',
+            durationMin: 90, volume: '120~150구 / 9홀', hrZone: 'Zone 1~2 (100~120)',
+            warmup: '웨지 하프스윙 15구로 리듬 체크',
+            main: '미들아이언 정렬 체크 + 유틸리티/우드 푸쉬 방지 릴리즈 드릴 + 실전 시뮬레이션',
+            cooldown: '좌우 반대 스윙 10회로 척추 균형 마무리'
+          },
+          3: {
+            title: '18홀 워킹 라운드 퍼포먼스',
+            desc: '후반 9홀 집중력과 하체 지구력을 유지하는 실전 라운딩',
+            durationMin: 240, volume: '18홀 (약 8km 보행)', hrZone: 'Zone 1~2 (102~124)',
+            warmup: '티오프 25분 전 동적 워밍업 및 그린 스피드 체크',
+            main: '카트 의존도 줄이고 페어웨이 보행 확보, 6홀마다 수분·간식 보급으로 집중력 유지',
+            cooldown: '라운드 후 허리·둔근 집중 스트레칭'
+          }
+        }
+      };
+
+      if (db[sport] && db[sport][level]) return db[sport][level];
+
+      // Generic fallback for extra synced sports (걷기, 사이클, 근력, 스키, 기타)
+      const generic = {
+        1: {
+          title: `${sport} 저강도 회복 세션`,
+          desc: `관절 피로를 줄이며 컨디션을 끌어올리는 ${sport} 리커버리 루틴`,
+          durationMin: 40, volume: '가벼운 페이스', hrZone: 'Zone 1~2 (115~132)',
+          warmup: '관절 가동성 스트레칭 8분',
+          main: `${sport} 저강도 25~30분 (호흡이 편안한 강도 유지)`,
+          cooldown: '전신 이완 스트레칭 5분'
+        },
+        2: {
+          title: `${sport} 지구력 표준 세션`,
+          desc: `심폐 기반과 근육 내구성을 균형 있게 키우는 ${sport} 메인 훈련`,
+          durationMin: 60, volume: '표준 볼륨', hrZone: 'Zone 2~3 (130~148)',
+          warmup: '동적 웜업 10분',
+          main: `${sport} 중강도 45분 일정 페이스 유지`,
+          cooldown: '심박 안정화 및 정적 스트레칭 5분'
+        },
+        3: {
+          title: `${sport} 퍼포먼스 고강도 세션`,
+          desc: `강도 구간을 높여 운동 수행 능력을 확장하는 ${sport} 집중 훈련`,
+          durationMin: 75, volume: '고강도 인터벌/장거리', hrZone: 'Zone 3~4 (145~162)',
+          warmup: '충분한 웜업 및 점진적 가속 12분',
+          main: `${sport} 고강도 메인 블록 55분 (구간별 휴식 관리)`,
+          cooldown: '충분한 쿨다운 및 수분·단백질 보충'
+        }
+      };
+      return generic[level];
+    }
+
+    // --- Confirmed Plan Logic ---
+    function loadConfirmedPlan() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CONFIRMED_PLAN);
+        state.confirmedPlan = raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        state.confirmedPlan = null;
+      }
+    }
+
+    function evaluateConfirmedPlan(plan, activities) {
+      if (!plan) return null;
+      if (plan.manualDone) {
+        return { status: 'achieved', badge: '수동 완료 체크 ✓', detail: '운동을 완료 처리했습니다.' };
+      }
+      const planDate = parseYMD(plan.confirmedDate);
+      if (!planDate) return { status: 'pending', badge: '운동 대기 중', detail: '동기화 시 같은 종목 기록과 자동 비교됩니다.' };
+
+      const matched = activities.filter(a => {
+        const ad = parseYMD(a.fullDate);
+        return a.type === plan.sport && ad && ad >= planDate;
+      });
+
+      if (!matched.length) {
+        return { status: 'pending', badge: '운동 대기 중', detail: `${plan.confirmedDate.slice(5)} 이후 ${plan.sport} 기록 동기화 대기 중` };
+      }
+
+      const best = matched.reduce((max, cur) => cur.durationMin > max.durationMin ? cur : max, matched[0]);
+      if (best.durationMin >= Math.round(plan.durationMin * 0.85)) {
+        return {
+          status: 'achieved',
+          badge: `목표 달성! 실제 ${best.durationMin}분 / 목표 ${plan.durationMin}분 ✓`,
+          detail: `${best.date} · ${best.name} (${best.distanceKm}km) 기록과 자동 매칭됨`
+        };
+      }
+      return {
+        status: 'partial',
+        badge: `부분 달성 (${best.durationMin}분 / 목표 ${plan.durationMin}분)`,
+        detail: `${best.date} · ${best.name} 기록 확인됨`
+      };
+    }
+
+    // --- Render Functions ---
+    function renderAll() {
+      const m = computeMetrics(state.activities);
+      state.recommendedSport = m.recSport;
+      state.recommendedLevel = m.recLevel;
+
+      // Sync badge
+      const statusEl = document.getElementById('syncStatus');
+      statusEl.className = 'status-pill' + (state.isLive ? ' live' : '');
+      statusEl.innerHTML = `<span class="status-dot"></span>${state.isLive ? 'Garmin 실시간 연동' : '샘플 데이터 모드'}`;
+
+      const lastSync = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
+      document.getElementById('lastSyncText').textContent = state.isLive && lastSync
+        ? `최근 동기화: ${lastSync}`
+        : '⚙️ 설정에서 Apps Script URL을 등록하면 자동 동기화됩니다';
+
+      // KPI 1: 30d Total Time & Goal
+      const goalMin = state.goalHours * 60;
+      const pct = Math.min(100, Math.round((m.total30Min / goalMin) * 100));
+      document.getElementById('goalHoursText').textContent = `${state.goalHours}h`;
+      document.getElementById('kpiTotalTime').textContent = formatHoursShort(m.total30Min);
+      document.getElementById('kpiGoalPct').textContent = `${pct}%`;
+      document.getElementById('kpiGoalBar').style.width = `${pct}%`;
+
+      // KPI 2: This Week vs Last Week
+      const deltaEl = document.getElementById('kpiWeekDelta');
+      if (m.weekDeltaPct > 0) {
+        deltaEl.className = 'delta-badge delta-up';
+        deltaEl.textContent = `+${m.weekDeltaPct}% ▲`;
+      } else if (m.weekDeltaPct < 0) {
+        deltaEl.className = 'delta-badge delta-down';
+        deltaEl.textContent = `${m.weekDeltaPct}% ▼`;
+      } else {
+        deltaEl.className = 'delta-badge delta-flat';
+        deltaEl.textContent = '0% ─';
+      }
+      document.getElementById('kpiWeekTime').textContent = formatMinutes(m.thisWeekMin);
+      document.getElementById('kpiLastWeekTime').textContent = `지난주 ${formatMinutes(m.lastWeekMin)}`;
+      document.getElementById('kpiWeekCount').textContent = `금주 ${m.inThisWeek.length}회`;
+
+      // KPI 3: Core Distance
+      document.getElementById('kpiRunSwim').innerHTML =
+        `<span style="color:#34d399">${m.thisWeekRun.toFixed(1)}k</span> <span style="font-size:0.75rem;color:#64748b">/</span> <span style="color:#38bdf8">${m.thisWeekSwim.toFixed(1)}k</span>`;
+      document.getElementById('kpi30dDist').textContent = `30일 누적 거리 ${m.total30Dist.toFixed(1)} km`;
+
+      // KPI 4: Condition & HR
+      const condEl = document.getElementById('kpiCondition');
+      condEl.textContent = m.condition.label;
+      condEl.style.color = m.condition.color;
+      condEl.style.background = m.condition.bg;
+      condEl.style.borderColor = m.condition.color + '44';
+      document.getElementById('kpiAvgHr').textContent = m.avgHr30 ? `${m.avgHr30} bpm` : '-';
+      document.getElementById('kpiActiveDays').textContent = `30일 중 ${m.activeDays30}일 활동 (${m.in30.length}회)`;
+
+      // LEFT: Contextual Advice
+      const adv = buildContextualAdvice(m);
+      document.getElementById('todayBadge').textContent = adv.dateChip;
+      document.getElementById('adviceSeason').textContent = adv.seasonLabel;
+      document.getElementById('adviceText').textContent = adv.coreMsg;
+      document.getElementById('adviceTags').innerHTML = adv.tags.map(t => `<span class="chip">${t}</span>`).join('');
+
+      // LEFT: Confirmed Plan
+      renderConfirmedPlanBox();
+
+      // LEFT: Sport Category Tabs & Preview
+      const availableSports = [...CORE_SPORTS];
+      m.sportList.forEach(s => {
+        if (!availableSports.includes(s.type) && s.type !== '기타') availableSports.push(s.type);
+      });
+      if (!availableSports.includes(state.selectedPlanSport)) {
+        state.selectedPlanSport = m.recSport;
+      }
+      renderPlanCategories(availableSports, m.recSport, m.recLevel);
+
+      // RIGHT: Summary (30d & Weekly)
+      renderSummary30d(m);
+      renderSummaryWeek(m);
+
+      // BOTTOM: Recent Activities
+      renderActivities(availableSports);
+    }
+
+    function renderConfirmedPlanBox() {
+      const wrap = document.getElementById('confirmedWrap');
+      if (!state.confirmedPlan) {
+        wrap.style.display = 'none';
+        wrap.innerHTML = '';
+        return;
+      }
+      const p = state.confirmedPlan;
+      const ev = evaluateConfirmedPlan(p, state.activities);
+      const meta = getSportMeta(p.sport);
+      wrap.style.display = 'block';
+      wrap.innerHTML = `
+        <div class="confirmed-box ${ev.status === 'achieved' ? 'done' : ''}">
+          <div class="confirmed-top">
+            <span class="confirmed-label">📌 확정된 계획 (${p.confirmedDate.slice(5)})</span>
+            <span class="confirmed-status ${ev.status}">${ev.badge}</span>
+          </div>
+          <div class="confirmed-main">${meta.icon} [${p.sport} · Lv.${p.level}] ${p.title}</div>
+          <div class="confirmed-sub">${p.durationMin}분 · ${p.volume} · ${p.hrZone} <br/>${ev.detail}</div>
+          <div class="confirmed-actions">
+            ${ev.status !== 'achieved' ? `<button class="btn btn-sm btn-primary" onclick="markPlanDone()">✓ 완료 체크</button>` : ''}
+            <button class="btn btn-sm" onclick="copyConfirmedPlan()">📋 계획 복사</button>
+            <button class="btn btn-sm btn-ghost" onclick="clearConfirmedPlan()">해제</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlanCategories(sports, recSport, recLevel) {
+      const tabsEl = document.getElementById('planCatTabs');
+      tabsEl.innerHTML = sports.map(sp => {
+        const meta = getSportMeta(sp);
+        const isActive = sp === state.selectedPlanSport;
+        const isRec = sp === recSport;
+        return `
+          <button class="cat-tab ${isActive ? 'active' : ''}" onclick="selectPlanSport('${sp}')">
+            <span>${meta.icon} ${sp}</span>
+            ${isRec ? '<span class="rec-badge">추천</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const spec = getPlanSpec(state.selectedPlanSport, recLevel);
+      const meta = getSportMeta(state.selectedPlanSport);
+      document.getElementById('planPreviewTitle').textContent = `${meta.icon} ${spec.title}`;
+      document.getElementById('planPreviewDesc').textContent = spec.desc;
+      const lvlNames = { 1: 'Lv.1 회복', 2: 'Lv.2 지구력', 3: 'Lv.3 퍼포먼스' };
+      document.getElementById('planPreviewLevel').textContent = lvlNames[recLevel];
+      document.getElementById('planMetricTime').textContent = `${spec.durationMin}분`;
+      document.getElementById('planMetricVol').textContent = spec.volume;
+      document.getElementById('planMetricHr').textContent = spec.hrZone;
+      document.getElementById('openPlanBtn').textContent = `${state.selectedPlanSport} 다음 운동 목표 · 수준 제안받기`;
+    }
+
+    function renderSummary30d(m) {
+      const svg = document.getElementById('donutSvg');
+      const legend = document.getElementById('donutLegend');
+      const bars = document.getElementById('sportBars');
+
+      if (!m.sportList.length || m.total30Min === 0) {
+        svg.innerHTML = `<circle cx="60" cy="60" r="44" fill="none" stroke="#1e293b" stroke-width="14"/>
+          <text x="60" y="64" text-anchor="middle" fill="#64748b" font-size="11">데이터 없음</text>`;
+        legend.innerHTML = '<div style="font-size:0.78rem;color:#64748b;">최근 30일 운동 기록이 없습니다.</div>';
+        bars.innerHTML = '';
+        return;
+      }
+
+      const r = 44;
+      const c = 2 * Math.PI * r;
+      let offset = 0;
+      let circles = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#1e293b" stroke-width="14"/>`;
+
+      m.sportList.forEach(item => {
+        const meta = getSportMeta(item.type);
+        const ratio = item.min / m.total30Min;
+        const dash = ratio * c;
+        circles += `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${meta.color}" stroke-width="14"
+          stroke-dasharray="${dash.toFixed(2)} ${(c - dash).toFixed(2)}"
+          stroke-dashoffset="${(-offset).toFixed(2)}"
+          transform="rotate(-90 60 60)" />`;
+        offset += dash;
+      });
+
+      circles += `
+        <text x="60" y="56" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="600">30일 누적</text>
+        <text x="60" y="72" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="800">${formatHoursShort(m.total30Min)}</text>
+      `;
+      svg.innerHTML = circles;
+
+      legend.innerHTML = m.sportList.slice(0, 5).map(item => {
+        const meta = getSportMeta(item.type);
+        const pct = Math.round((item.min / m.total30Min) * 100);
+        return `
+          <div class="legend-item">
+            <div class="legend-left">
+              <span class="legend-dot" style="background:${meta.color}"></span>
+              <span>${meta.icon} ${item.type}</span>
+            </div>
+            <span class="legend-val">${pct}% <span style="color:#64748b;font-weight:500;">(${item.count}회)</span></span>
+          </div>
+        `;
+      }).join('');
+
+      const maxMin = m.sportList[0]?.min || 1;
+      bars.innerHTML = m.sportList.map(item => {
+        const meta = getSportMeta(item.type);
+        const w = Math.max(4, Math.round((item.min / maxMin) * 100));
+        return `
+          <div class="bar-row">
+            <div class="bar-row-top">
+              <span style="font-weight:700;">${meta.icon} ${item.type}</span>
+              <span class="bar-row-meta">${formatMinutes(item.min)} · ${item.dist.toFixed(1)}km · ${item.count}회</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${w}%;background:${meta.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSummaryWeek(m) {
+      const container = document.getElementById('summaryWeekView');
+      const items = [
+        { label: '총 운동 시간', cur: m.thisWeekMin, prev: m.lastWeekMin, unit: '분', color: '#34d399', fmt: v => `${Math.round(v)}분` },
+        { label: '러닝 거리', cur: m.thisWeekRun, prev: m.lastWeekRun, unit: 'km', color: '#34d399', fmt: v => `${v.toFixed(1)}km` },
+        { label: '수영 거리', cur: m.thisWeekSwim, prev: m.lastWeekSwim, unit: 'km', color: '#38bdf8', fmt: v => `${v.toFixed(1)}km` },
+        { label: '운동 횟수', cur: m.inThisWeek.length, prev: m.inLastWeek.length, unit: '회', color: '#a78bfa', fmt: v => `${v}회` }
+      ];
+
+      container.innerHTML = items.map(it => {
+        const max = Math.max(it.cur, it.prev, 1);
+        const curW = Math.round((it.cur / max) * 100);
+        const prevW = Math.round((it.prev / max) * 100);
+        const diff = it.prev > 0 ? Math.round(((it.cur - it.prev) / it.prev) * 100) : (it.cur > 0 ? 100 : 0);
+        const cls = diff > 0 ? 'delta-up' : (diff < 0 ? 'delta-down' : 'delta-flat');
+        const txt = diff > 0 ? `+${diff}% ▲` : (diff < 0 ? `${diff}% ▼` : '0% ─');
+        return `
+          <div class="compare-card">
+            <div class="compare-head">
+              <span>${it.label}</span>
+              <span class="delta-badge ${cls}">${txt}</span>
+            </div>
+            <div class="compare-bars">
+              <div class="cbar-line">
+                <span class="cbar-label" style="color:#f1f5f9;font-weight:700;">금주</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${curW}%;background:${it.color};"></div></div>
+                <span class="cbar-num">${it.fmt(it.cur)}</span>
+              </div>
+              <div class="cbar-line">
+                <span class="cbar-label">지난주</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${prevW}%;background:#475569;"></div></div>
+                <span class="cbar-num" style="color:#94a3b8;">${it.fmt(it.prev)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderActivities(sports) {
+      const filters = ['전체', ...sports];
+      if (!filters.includes(state.filterSport)) state.filterSport = '전체';
+
+      document.getElementById('filterPills').innerHTML = filters.map(f => `
+        <button class="filter-pill ${state.filterSport === f ? 'active' : ''}" onclick="setFilterSport('${f}')">${f}</button>
+      `).join('');
+
+      const filtered = state.filterSport === '전체'
+        ? state.activities
+        : state.activities.filter(a => a.type === state.filterSport);
+
+      const listEl = document.getElementById('activityList');
+      const visible = state.showAllActivities ? filtered : filtered.slice(0, 5);
+
+      if (!visible.length) {
+        listEl.innerHTML = `<li style="text-align:center;padding:20px;font-size:0.8rem;color:#64748b;">표시할 운동 기록이 없습니다.</li>`;
+      } else {
+        listEl.innerHTML = visible.map(a => {
+          const meta = getSportMeta(a.type);
+          return `
+            <li class="activity-row">
+              <span class="act-date">${a.date}</span>
+              <span class="act-type" style="background:${meta.bg};color:${meta.color};">${meta.icon} ${a.type}</span>
+              <span class="act-name" title="${a.name}">${a.name}</span>
+              <span class="act-stats">
+                <span>${a.distanceKm > 0 ? a.distanceKm + 'km' : '-'}</span>
+                <span>${a.avgHr > 0 ? a.avgHr + 'bpm' : '-'}</span>
+                <strong>${a.durationMin}분</strong>
+              </span>
+            </li>
+          `;
+        }).join('');
+      }
+
+      const moreWrap = document.getElementById('showMoreWrap');
+      const moreBtn = document.getElementById('showMoreBtn');
+      if (filtered.length > 5) {
+        moreWrap.style.display = 'block';
+        moreBtn.textContent = state.showAllActivities
+          ? '접기 ▲'
+          : `더보기 (${filtered.length - 5}건 더 있음) ▼`;
+      } else {
+        moreWrap.style.display = 'none';
+      }
+    }
+
+    // --- Interactions ---
+    function adjustGoal(delta) {
+      state.goalHours = Math.max(4, Math.min(120, state.goalHours + delta));
+      localStorage.setItem(STORAGE_KEYS.GOAL_HOURS, String(state.goalHours));
+      renderAll();
+    }
+
+    function switchSummaryTab(tab) {
+      state.summaryTab = tab;
+      document.getElementById('tab30dBtn').classList.toggle('active', tab === '30d');
+      document.getElementById('tabWeekBtn').classList.toggle('active', tab === 'week');
+      document.getElementById('summary30dView').style.display = tab === '30d' ? 'flex' : 'none';
+      document.getElementById('summaryWeekView').style.display = tab === 'week' ? 'flex' : 'none';
+    }
+
+    function selectPlanSport(sport) {
+      state.selectedPlanSport = sport;
+      renderAll();
+    }
+
+    function setFilterSport(sport) {
+      state.filterSport = sport;
+      state.showAllActivities = false;
+      renderAll();
+    }
+
+    function toggleShowMore() {
+      state.showAllActivities = !state.showAllActivities;
+      renderAll();
+    }
+
+    // --- Modals ---
+    function openSettingsModal() {
+      document.getElementById('apiUrlInput').value = localStorage.getItem(STORAGE_KEYS.URL) || '';
+      const autoSync = localStorage.getItem(STORAGE_KEYS.AUTO_SYNC);
+      document.getElementById('autoSyncToggle').checked = autoSync === null ? true : autoSync === 'true';
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function openPlanModal() {
+      state.modalSport = state.selectedPlanSport;
+      state.modalLevel = state.recommendedLevel;
+      renderPlanModalContent();
+      document.getElementById('planModal').classList.add('open');
+    }
+
+    function renderPlanModalContent() {
+      const m = computeMetrics(state.activities);
+      const sports = [...CORE_SPORTS];
+      m.sportList.forEach(s => {
+        if (!sports.includes(s.type) && s.type !== '기타') sports.push(s.type);
+      });
+
+      document.getElementById('modalSportTabs').innerHTML = sports.map(sp => {
+        const meta = getSportMeta(sp);
+        return `
+          <button class="cat-tab ${state.modalSport === sp ? 'active' : ''}" onclick="setModalSport('${sp}')">
+            ${meta.icon} ${sp} ${sp === state.recommendedSport ? '<span class="rec-badge">추천</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const levels = [
+        { lv: 1, title: 'Lv.1 회복', sub: '저강도 리커버리' },
+        { lv: 2, title: 'Lv.2 지구력', sub: '유산소 기반 강화' },
+        { lv: 3, title: 'Lv.3 퍼포먼스', sub: '고강도·장거리' }
+      ];
+      document.getElementById('modalLevelGrid').innerHTML = levels.map(l => `
+        <div class="level-card ${state.modalLevel === l.lv ? 'active' : ''}" onclick="setModalLevel(${l.lv})">
+          <div class="level-card-title">${l.title}</div>
+          <div class="level-card-sub">${l.sub}</div>
+        </div>
+      `).join('');
+
+      const spec = getPlanSpec(state.modalSport, state.modalLevel);
+      const meta = getSportMeta(state.modalSport);
+      document.getElementById('planModalTitle').textContent = `${meta.icon} ${state.modalSport} 운동 목표 · 수준 제안`;
+
+      document.getElementById('modalRoutineBox').innerHTML = `
+        <div>
+          <div style="font-size:0.95rem;font-weight:800;margin-bottom:4px;">${spec.title}</div>
+          <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:10px;">${spec.desc}</div>
+          <div class="plan-metrics">
+            <div class="plan-metric"><div class="plan-metric-k">목표 시간</div><div class="plan-metric-v">${spec.durationMin}분</div></div>
+            <div class="plan-metric"><div class="plan-metric-k">목표 볼륨</div><div class="plan-metric-v">${spec.volume}</div></div>
+            <div class="plan-metric"><div class="plan-metric-k">목표 심박존</div><div class="plan-metric-v">${spec.hrZone}</div></div>
+          </div>
+        </div>
+        <div class="routine-step"><span class="step-tag">워밍업</span><span>${spec.warmup}</span></div>
+        <div class="routine-step"><span class="step-tag">메인 세트</span><span>${spec.main}</span></div>
+        <div class="routine-step"><span class="step-tag">쿨다운</span><span>${spec.cooldown}</span></div>
+      `;
+    }
+
+    function setModalSport(sp) {
+      state.modalSport = sp;
+      renderPlanModalContent();
+    }
+
+    function setModalLevel(lv) {
+      state.modalLevel = lv;
+      renderPlanModalContent();
+    }
+
+    function confirmPlan() {
+      const spec = getPlanSpec(state.modalSport, state.modalLevel);
+      state.confirmedPlan = {
+        sport: state.modalSport,
+        level: state.modalLevel,
+        title: spec.title,
+        durationMin: spec.durationMin,
+        volume: spec.volume,
+        hrZone: spec.hrZone,
+        warmup: spec.warmup,
+        main: spec.main,
+        cooldown: spec.cooldown,
+        confirmedDate: toYMD(new Date()),
+        manualDone: false
+      };
+      localStorage.setItem(STORAGE_KEYS.CONFIRMED_PLAN, JSON.stringify(state.confirmedPlan));
+      state.selectedPlanSport = state.modalSport;
+      closeModal('planModal');
+      renderAll();
+      showToast(`${state.modalSport} (Lv.${state.modalLevel}) 계획이 확정되었습니다.`);
+    }
+
+    function markPlanDone() {
+      if (!state.confirmedPlan) return;
+      state.confirmedPlan.manualDone = true;
+      localStorage.setItem(STORAGE_KEYS.CONFIRMED_PLAN, JSON.stringify(state.confirmedPlan));
+      renderAll();
+      showToast('확정된 운동 계획을 완료 처리했습니다!');
+    }
+
+    function clearConfirmedPlan() {
+      state.confirmedPlan = null;
+      localStorage.removeItem(STORAGE_KEYS.CONFIRMED_PLAN);
+      renderAll();
+      showToast('확정된 계획을 해제했습니다.');
+    }
+
+    function copyConfirmedPlan() {
+      if (!state.confirmedPlan) return;
+      const p = state.confirmedPlan;
+      const text = `[다음 운동 계획] ${p.sport} · Lv.${p.level} ${p.title}\n- 목표: ${p.durationMin}분 / ${p.volume} / ${p.hrZone}\n- 워밍업: ${p.warmup}\n- 메인: ${p.main}\n- 쿨다운: ${p.cooldown}`;
+      copyText(text, '확정된 운동 계획을 복사했습니다.');
+    }
+
+    function copyBriefing() {
+      const m = computeMetrics(state.activities);
+      const adv = buildContextualAdvice(m);
+      const lines = [
+        `[Garmin AI 운동 브리핑 · ${adv.dateChip}]`,
+        `• 30일 누적: ${formatHoursShort(m.total30Min)} (${m.in30.length}회 / ${m.total30Dist.toFixed(1)}km) · 평균 심박 ${m.avgHr30 || '-'}bpm`,
+        `• 금주 운동량: ${formatMinutes(m.thisWeekMin)} (지난주 대비 ${m.weekDeltaPct >= 0 ? '+' : ''}${m.weekDeltaPct}%)`,
+        `• 금주 핵심 거리: 러닝 ${m.thisWeekRun.toFixed(1)}km / 수영 ${m.thisWeekSwim.toFixed(1)}km`,
+        `• 현재 컨디션: ${m.condition.label}`,
+        `• 오늘의 조언: ${adv.coreMsg}`
+      ];
+      if (state.confirmedPlan) {
+        lines.push(`• 확정 계획: [${state.confirmedPlan.sport} Lv.${state.confirmedPlan.level}] ${state.confirmedPlan.title} (${state.confirmedPlan.durationMin}분)`);
+      }
+      copyText(lines.join('\n'), '오늘의 코칭 브리핑을 복사했습니다.');
+    }
+
+    function copyText(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(okMsg);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function saveSettingsAndSync() {
+      const url = document.getElementById('apiUrlInput').value.trim();
+      const autoSync = document.getElementById('autoSyncToggle').checked;
+      localStorage.setItem(STORAGE_KEYS.AUTO_SYNC, String(autoSync));
+      if (url) {
+        localStorage.setItem(STORAGE_KEYS.URL, url);
+        closeModal('settingsModal');
+        syncData();
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.URL);
+        closeModal('settingsModal');
+        showToast('설정이 저장되었습니다.');
+      }
+    }
+
+    function resetToSample() {
+      state.activities = buildSampleActivities();
+      state.isLive = false;
+      localStorage.removeItem(STORAGE_KEYS.CACHE);
+      closeModal('settingsModal');
+      renderAll();
+      showToast('샘플 데이터 모드로 전환했습니다.');
+    }
+
+    // --- Garmin Apps Script Sync ---
+    async function syncData(isSilent = false) {
+      const url = (localStorage.getItem(STORAGE_KEYS.URL) || '').trim();
+      if (!url) {
+        if (!isSilent) {
+          openSettingsModal();
+          showToast('먼저 Apps Script 웹 앱 URL을 입력해 주세요.', true);
+        }
+        return;
+      }
+
+      const btn = document.getElementById('syncBtn');
+      const icon = document.getElementById('syncIcon');
+      btn.disabled = true;
+      icon.classList.add('spin');
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const raw = await res.json();
+        if (raw && raw.error) throw new Error(raw.error);
+
+        const list = Array.isArray(raw) ? raw : (raw.activities || raw.data || []);
+        const mapped = list.slice(0, 100).map(item => {
+          const rawDate = item.startTimeLocal || item.startTimeGMT || item.fullDate || item.date || '';
+          const fullDate = String(rawDate).slice(0, 10);
+          const date = fullDate.length >= 10 ? fullDate.slice(5, 10) : (item.date || '-');
+          const rawType = item.activityType?.typeKey || item.activityType || item.type || '기타';
+          const name = item.activityName || item.name || 'Garmin 활동';
+          const durationMin = item.durationMin != null
+            ? Math.round(Number(item.durationMin))
+            : Math.round((Number(item.duration) || 0) / 60);
+          const distanceKm = item.distanceKm != null
+            ? Number(Number(item.distanceKm).toFixed(1))
+            : Number(((Number(item.distance) || 0) / 1000).toFixed(1));
+          const avgHr = Math.round(Number(item.averageHR || item.avgHr || 0));
+
+          return {
+            fullDate,
+            date,
+            type: normalizeActivityType(rawType, name),
+            name,
+            durationMin,
+            distanceKm,
+            avgHr
+          };
+        }).sort((a, b) => (b.fullDate || '').localeCompare(a.fullDate || ''));
+
+        const now = new Date();
+        const stamp = `${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+        state.activities = mapped;
+        state.isLive = true;
+        localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify(mapped));
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, stamp);
+
+        renderAll();
+        if (!isSilent) showToast(`Garmin 활동 ${mapped.length}건 동기화 완료!`);
+      } catch (err) {
+        if (!isSilent) showToast(`동기화 실패: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        icon.classList.remove('spin');
+      }
+    }
+
+    // --- Boot ---
+    (function init() {
+      initPWA();
+      loadConfirmedPlan();
+
+      const cached = localStorage.getItem(STORAGE_KEYS.CACHE);
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.URL);
+      const autoSyncPref = localStorage.getItem(STORAGE_KEYS.AUTO_SYNC);
+      const shouldAutoSync = autoSyncPref === null ? true : autoSyncPref === 'true';
+
+      if (cached && savedUrl) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length) {
+            state.activities = parsed;
+            state.isLive = true;
+          }
+        } catch (e) {}
+      }
+
+      if (!state.activities.length) {
+        state.activities = buildSampleActivities();
+        state.isLive = false;
+      }
+
+      // Default select recommended sport on initial boot
+      const initMetrics = computeMetrics(state.activities);
+      state.selectedPlanSport = initMetrics.recSport;
+
+      renderAll();
+
+      if (savedUrl && shouldAutoSync) {
+        syncData(true);
+      }
+    })();
+  </script>
+</body>
+</html>
